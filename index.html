@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thompson — will this regex hang your server? A ReDoS checker that proves it</title>
+<meta name="description" content="Paste a regex. Thompson finds catastrophic backtracking (ReDoS) by automata analysis, builds an input that triggers it, runs it against your browser's own regex engine, and suggests an equivalent safe regex.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">⟿ Thompson</span><span class="tag">will this regex hang your server?</span></div>
+  <nav class="links"><a href="tests/">Tests</a><a href="https://github.com/tochpita/thompson">GitHub</a></nav>
+</header>
+
+<section class="hero">
+  <div class="inrow">
+    <label class="field grow"><span>regex <span class="dim">— a JavaScript literal like <code>/…/i</code>, or just the pattern</span></span>
+      <input id="re" spellcheck="false" autocomplete="off" placeholder="/^(\w+\s?)*$/"></label>
+    <label class="field flags"><span>flags</span><input id="flags" spellcheck="false" autocomplete="off" placeholder="ism"></label>
+  </div>
+  <div class="examples"><span class="dim">try:</span><span id="presets"></span></div>
+</section>
+
+<section id="verdict" class="verdict"></section>
+
+<section class="cards">
+  <div class="card" id="attackcard"></div>
+  <div class="card" id="fixcard"></div>
+</section>
+
+<section class="race" id="racebox">
+  <h2>Your browser's regex engine vs. a linear-time one <span class="dim" id="family"></span></h2>
+  <div class="racebody">
+    <svg id="chart" class="chart" viewBox="0 0 760 260"></svg>
+    <div id="racetxt" class="racetxt"></div>
+  </div>
+</section>
+
+<details class="under" id="under">
+  <summary>How it works: the automata behind the verdict</summary>
+  <p class="explain">The checker compiles your regex the way Ken Thompson described in 1968: a small NFA (left) that a linear-time engine simulates directly. A backtracking engine (JavaScript, Python, Java, PCRE, Ruby) explores that NFA's <i>paths</i> one at a time instead. When two different paths can read the same text and loop, the number of paths doubles with each repetition: that is ReDoS. Thompson finds those loops in the product of the automaton with itself (EDA ⇒ exponential; IDA ⇒ polynomial), builds the attack string from them, and measures the blow-up before reporting it. The DFA (middle) has one path per input; reading a regex back from the minimal DFA (right) gives the safe rewrite. These views show whole-string matching.</p>
+  <div class="inrow"><label class="field grow"><span>input to step through</span><input id="str" spellcheck="false" autocomplete="off"></label></div>
+  <div class="viewnote" id="viewnote"></div>
+  <main>
+    <section class="pane" id="p-nfa"><h2>Thompson NFA <span class="dim" id="h-nfa"></span></h2><div class="graph" id="g-nfa"></div></section>
+    <section class="pane" id="p-dfa"><h2>Subset-construction DFA <span class="dim" id="h-dfa"></span></h2>
+      <div class="moore"><label>Moore round <input type="range" id="round" min="0" max="0" value="0"></label><span id="roundtxt" class="dim"></span></div>
+      <div class="graph" id="g-dfa"></div></section>
+    <section class="pane" id="p-min"><h2>Minimal DFA <span class="dim" id="h-min"></span></h2><div class="graph" id="g-min"></div></section>
+  </main>
+  <section class="stepper">
+    <button id="play">▶ Step through input</button>
+    <input type="range" id="pos" min="0" max="0" value="0">
+    <div id="tape" class="tape"></div>
+    <div id="stepinfo" class="dim"></div>
+  </section>
+</details>
+
+<footer>Runs entirely in your browser; your regex never leaves the page. <a href="https://github.com/tochpita/thompson#how-it-works">How the analysis works</a> · MIT licensed</footer>
+
+<script src="regex.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
